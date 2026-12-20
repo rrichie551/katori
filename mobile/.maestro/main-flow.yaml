@@ -1,0 +1,87 @@
+# End-to-end flow run on the Android emulator and iOS simulator in GitHub Actions.
+# Purchases run in demo mode (no RevenueCat keys in CI), so no real money is involved.
+appId: com.katoriapp.calories
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "onb-start"
+    timeout: 30000
+- tapOn:
+    id: "lang-en"
+- takeScreenshot: 01-welcome
+- tapOn:
+    id: "onb-start"
+- tapOn:
+    id: "goal-lose"
+- tapOn:
+    id: "onb-next"
+- tapOn:
+    id: "sex-female"
+- tapOn:
+    id: "onb-next"
+- tapOn:
+    id: "weight-plus"
+- takeScreenshot: 02-body
+- tapOn:
+    id: "onb-next"
+- tapOn:
+    id: "act-light"
+- tapOn:
+    id: "onb-next"
+- tapOn:
+    id: "diet-veg"
+- tapOn:
+    id: "onb-next"
+- tapOn:
+    id: "src-instagram"
+- tapOn:
+    id: "onb-next"
+- assertVisible:
+    id: "plan-calories"
+- takeScreenshot: 03-plan
+- tapOn:
+    id: "onb-finish"
+- extendedWaitUntil:
+    visible:
+      id: "plan-yearly"
+    timeout: 15000
+- takeScreenshot: 04-paywall
+- tapOn:
+    id: "pw-close"
+- assertVisible:
+    id: "offer-claim"
+- takeScreenshot: 05-offer
+- tapOn:
+    id: "offer-skip"
+- assertVisible:
+    id: "btn-scan"
+- takeScreenshot: 06-today
+- tapOn:
+    id: "btn-search"
+- tapOn:
+    id: "search-input"
+- inputText: "idli"
+- tapOn:
+    id: "add-idli"
+- takeScreenshot: 07-search
+- tapOn:
+    id: "close"
+- assertVisible: "Idli"
+- tapOn:
+    id: "btn-type"
+- assertVisible:
+    id: "scan-camera"
+- takeScreenshot: 08-scan
+- tapOn:
+    id: "close"
+- tapOn: "Progress"
+- tapOn:
+    id: "log-weight"
+- takeScreenshot: 09-progress
+- tapOn: "Settings"
+- tapOn:
+    id: "set-lang-hi"
+- assertVisible: "सेटिंग"
+- takeScreenshot: 10-settings-hindi

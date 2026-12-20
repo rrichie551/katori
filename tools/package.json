@@ -1,0 +1,20 @@
+{
+  "name": "katori-tools",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "serve": "node serve.mjs ../mobile/dist-web 8081",
+    "test:devices": "node device-test.mjs ./device-shots",
+    "store-shots": "node store-shots.mjs ../store/screenshots",
+    "icons": "node brand-make.mjs ../mobile/assets"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright": "^1.63.0",
+    "sharp": "^0.35.6"
+  },
+  "private": true
+}

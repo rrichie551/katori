@@ -1,0 +1,26 @@
+# Runs the Katori API behind Caddy, which gets a free HTTPS certificate automatically.
+# 1. Point a DNS A record (e.g. api.your-domain.com) at this server.
+# 2. cp .env.example .env and fill it in.
+# 3. docker compose up -d
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      QUOTA_FILE: /app/data/quota.json
+    volumes:
+      - katori-data:/app/data
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  katori-data:
+  caddy-data:

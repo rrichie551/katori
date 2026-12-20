@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Katori",
+    "slug": "katori",
+    "scheme": "katori",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF8EE",
+    "ios": {
+      "bundleIdentifier": "com.katoriapp.calories",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Katori uses the camera to photograph your meals and estimate calories.",
+        "NSPhotoLibraryUsageDescription": "Katori lets you pick a meal photo from your gallery to estimate calories."
+      }
+    },
+    "android": {
+      "package": "com.katoriapp.calories",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF8EE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.CAMERA"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#FFF8EE" }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Katori uses the camera to photograph your meals and estimate calories.",
+          "photosPermission": "Katori lets you pick a meal photo from your gallery to estimate calories.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "extra": {
+      "eas": { "projectId": "" }
+    }
+  }
+}

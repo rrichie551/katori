@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+mobile/dist-web/
+mobile/.expo/
+mobile/ios/
+mobile/android/
+server/data/
+device-shots/
+*.log
+.DS_Store
+tools/device-shots/
+mobile/android/
+mobile/ios/
