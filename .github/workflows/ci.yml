@@ -97,6 +97,7 @@ jobs:
         working-directory: mobile
         env: { EXPO_OFFLINE: "1", CI: "1" }
         run: |
+          set -eo pipefail
           npm ci
           npx expo prebuild --platform ios
           cd ios
