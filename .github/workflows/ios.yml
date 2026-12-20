@@ -1,0 +1,67 @@
+name: iOS simulator
+
+# Runs on macOS, which uses GitHub Actions minutes 10x faster than Linux on
+# private repos, so it only runs when the app itself changes (or on demand).
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  ios-simulator:
+    # Expo SDK 58 needs Xcode 26 or newer.
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [big-phone, small-phone, tablet]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Use the newest Xcode on the runner
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          echo "Using $XC"; sudo xcode-select -s "$XC"; xcodebuild -version
+          xcrun simctl list devices available | head -60
+      - name: Build for the simulator (Release, no signing)
+        working-directory: mobile
+        env: { EXPO_OFFLINE: "1", CI: "1" }
+        run: |
+          set -eo pipefail
+          npm ci
+          npx expo prebuild --platform ios
+          cd ios
+          xcodebuild -workspace Katori.xcworkspace -scheme Katori -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E 'error:|warning: .*failed|exit code' build.log | head -60; tail -80 build.log; exit 1; }
+          tail -5 build.log
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          kind = '${{ matrix.device }}'
+          devs = [(rt, d) for rt, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in rt for d in ds]
+          want = {'big-phone': lambda n: 'Pro Max' in n, 'small-phone': lambda n: 'SE' in n or n.endswith('e') and n.startswith('iPhone'), 'tablet': lambda n: n.startswith('iPad Pro 13')}[kind]
+          hits = [d for rt, d in devs if want(d['name'])]
+          print(hits[-1]['udid'], hits[-1]['name'], file=sys.stderr)
+          print(hits[-1]['udid'])
+          ")
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" mobile/ios/build/Build/Products/Release-iphonesimulator/Katori.app
+      - name: Install Maestro and run the flow
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          export PATH="$HOME/.maestro/bin:$PATH"
+          cd mobile && maestro test .maestro/main-flow.yaml --format junit --output ../maestro-ios.xml --test-output-dir ../maestro-ios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ios-${{ matrix.device }}", path: maestro-ios* }
