@@ -1,5 +1,9 @@
 name: CI
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -41,6 +45,7 @@ jobs:
 
   android-emulator:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +66,7 @@ jobs:
         run: |
           npm ci
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon
+          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -84,6 +89,7 @@ jobs:
   ios-simulator:
     # Expo SDK 58 needs Xcode 26 or newer.
     runs-on: macos-26
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

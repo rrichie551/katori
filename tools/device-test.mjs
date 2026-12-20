@@ -149,11 +149,11 @@ async function run() {
         await page.getByTestId('today').waitFor();
         await shot('11-today-logged');
         const left = await page.getByTestId('cal-left').textContent();
-        await page.getByText(lang === 'hi' ? 'प्रोग्रेस' : 'Progress', { exact: true }).last().click();
+        await click('tab-progress');
         await page.getByTestId('progress').waitFor();
         await click('log-weight');
         await shot('12-progress');
-        await page.getByText(lang === 'hi' ? 'सेटिंग' : 'Settings', { exact: true }).last().click();
+        await click('tab-settings');
         await page.getByTestId('settings').waitFor();
         await shot('13-settings');
         results.push({ lang, device: d.name, ok: !Object.keys(issues).length && !errors.length, calLeft: left, issues, errors });

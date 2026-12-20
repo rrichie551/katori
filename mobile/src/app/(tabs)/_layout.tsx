@@ -24,9 +24,9 @@ export default function TabsLayout() {
         tabBarLabel: label,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tab.today'), tabBarIcon: icon('◉') }} />
-      <Tabs.Screen name="progress" options={{ title: t('tab.progress'), tabBarIcon: icon('▤') }} />
-      <Tabs.Screen name="settings" options={{ title: t('tab.settings'), tabBarIcon: icon('⚙') }} />
+      <Tabs.Screen name="index" options={{ title: t('tab.today'), tabBarIcon: icon('◉'), tabBarButtonTestID: 'tab-today' }} />
+      <Tabs.Screen name="progress" options={{ title: t('tab.progress'), tabBarIcon: icon('▤'), tabBarButtonTestID: 'tab-progress' }} />
+      <Tabs.Screen name="settings" options={{ title: t('tab.settings'), tabBarIcon: icon('⚙'), tabBarButtonTestID: 'tab-settings' }} />
     </Tabs>
   );
 }

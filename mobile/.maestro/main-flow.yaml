@@ -76,11 +76,13 @@ appId: com.katoriapp.calories
 - takeScreenshot: 08-scan
 - tapOn:
     id: "close"
-- tapOn: "Progress"
+- tapOn:
+    id: "tab-progress"
 - tapOn:
     id: "log-weight"
 - takeScreenshot: 09-progress
-- tapOn: "Settings"
+- tapOn:
+    id: "tab-settings"
 - tapOn:
     id: "set-lang-hi"
 - assertVisible: "सेटिंग"

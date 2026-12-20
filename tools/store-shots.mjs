@@ -88,7 +88,7 @@ async function capture(lang, tablet = false) {
   await page.getByTestId('add-dal-tadka').click();
   await shot('search');
   await page.getByTestId('close').click();
-  await page.getByText(lang === 'hi' ? 'प्रोग्रेस' : 'Progress', { exact: true }).last().click();
+  await page.getByTestId('tab-progress').click();
   await page.getByTestId('progress').waitFor();
   await shot('progress');
   await ctx.close();
