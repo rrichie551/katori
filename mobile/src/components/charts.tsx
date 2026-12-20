@@ -1,14 +1,16 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { colors, radius, space } from '../lib/theme';
 import { T } from './ui';
 
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
 export function Ring({
   size,
-  stroke = 14,
+  stroke = 12,
   progress,
-  color = colors.turmeric,
+  color = colors.accent,
   children,
 }: {
   size: number;
@@ -20,11 +22,16 @@ export function Ring({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const p = Math.min(Math.max(progress, 0), 1);
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(anim, { toValue: p, duration: 700, useNativeDriver: false }).start();
+  }, [anim, p]);
+  const offset = anim.interpolate({ inputRange: [0, 1], outputRange: [c, 0] });
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.line} strokeWidth={stroke} fill="none" />
-        <Circle
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.sunk} strokeWidth={stroke} fill="none" />
+        <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -32,7 +39,7 @@ export function Ring({
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
-          strokeDashoffset={c * (1 - p)}
+          strokeDashoffset={offset}
           strokeLinecap="round"
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
@@ -46,13 +53,14 @@ export function MacroBar({ label, value, target, color, testID }: { label: strin
   const pct = target > 0 ? Math.min(value / target, 1) : 0;
   return (
     <View style={{ flex: 1, minWidth: 0 }} testID={testID}>
-      <T size={13} color={colors.inkSoft} numberOfLines={1}>
+      <T size={12} color={colors.inkSoft} numberOfLines={1}>
         {label}
       </T>
-      <T size={15} weight="700" numberOfLines={1}>
-        {Math.round(value)}/{target}g
+      <T size={15} weight="600" numberOfLines={1}>
+        {Math.round(value)}
+        <T size={13} color={colors.muted}> / {target}g</T>
       </T>
-      <View style={{ height: 8, backgroundColor: colors.line, borderRadius: radius.pill, marginTop: space(1), overflow: 'hidden' }}>
+      <View style={{ height: 6, backgroundColor: colors.sunk, borderRadius: radius.pill, marginTop: space(1), overflow: 'hidden' }}>
         <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: color, borderRadius: radius.pill }} />
       </View>
     </View>
@@ -76,14 +84,15 @@ export function WeekBars({ days, target, width, labels }: { days: number[]; targ
             y={h - 20 - bh}
             width={bw * 0.6}
             height={Math.max(bh, 2)}
-            rx={6}
-            fill={v > target ? colors.chilli : colors.turmeric}
+            rx={Math.min(8, bw * 0.3)}
+            fill={v > target ? colors.chilli : colors.accent}
+            opacity={0.9}
           />
         );
       })}
-      <Line x1={8} x2={width - 8} y1={ty} y2={ty} stroke={colors.leaf} strokeDasharray="6 6" strokeWidth={2} />
+      <Line x1={8} x2={width - 8} y1={ty} y2={ty} stroke={colors.inkSoft} strokeDasharray="3 5" strokeWidth={1} />
       {labels.map((l, i) => (
-        <SvgText key={i} x={8 + i * bw + bw / 2} y={h - 4} fontSize={11} fill={colors.inkSoft} textAnchor="middle">
+        <SvgText key={i} x={8 + i * bw + bw / 2} y={h - 4} fontSize={11} fill={colors.muted} textAnchor="middle">
           {l}
         </SvgText>
       ))}
@@ -100,9 +109,9 @@ export function WeightLine({ points, width }: { points: number[]; width: number 
   const pts = points.map((p, i) => `${12 + i * step},${h - 12 - ((p - min) / (max - min)) * (h - 24)}`).join(' ');
   return (
     <Svg width={width} height={h}>
-      <Polyline points={pts} fill="none" stroke={colors.leaf} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+      <Polyline points={pts} fill="none" stroke={colors.leaf} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
-        <Circle key={i} cx={12 + i * step} cy={h - 12 - ((p - min) / (max - min)) * (h - 24)} r={4} fill={colors.leaf} />
+        <Circle key={i} cx={12 + i * step} cy={h - 12 - ((p - min) / (max - min)) * (h - 24)} r={3.5} fill={colors.card} stroke={colors.leaf} strokeWidth={2} />
       ))}
     </Svg>
   );

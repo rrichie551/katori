@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
-import { Button, Card, Row, Screen, T } from '../components/ui';
+import { Icon } from '../components/icons';
+import { Button, Card, IconButton, Pill, Row, Screen, T } from '../components/ui';
 import { PRIVACY_URL, TERMS_URL } from '../lib/config';
 import { usePremium } from '../lib/premium';
 import { getPlans, perMonth, Plan, Plans, purchase, restore, savingsPct } from '../lib/purchases';
@@ -76,25 +77,23 @@ export default function Paywall() {
         footer={
           <>
             <Button testID="offer-claim" title={t('pw.offer.cta')} onPress={() => buy(plans.offer)} loading={busy} />
-            <Pressable onPress={leave} style={{ alignSelf: 'center', padding: space(3) }} testID="offer-skip" accessibilityRole="button">
-              <T size={15} color={colors.inkSoft}>{t('pw.notNow')}</T>
+            <Pressable onPress={leave} style={{ alignSelf: 'center', padding: space(4) }} testID="offer-skip" accessibilityRole="button">
+              <T size={15} weight="500" color={colors.inkSoft}>{t('pw.notNow')}</T>
             </Pressable>
           </>
         }
       >
-        <View style={{ alignItems: 'center', paddingTop: space(12) }}>
-          <T size={56}>🎁</T>
-          <T size={28} weight="800" center style={{ marginTop: space(4) }}>{t('pw.offer.title')}</T>
-          <T size={16} color={colors.inkSoft} center style={{ marginTop: space(3) }}>{t('pw.offer.body')}</T>
-          <Card style={{ marginTop: space(8), alignSelf: 'stretch', alignItems: 'center', borderColor: colors.turmeric, borderWidth: 2 }}>
-            {pct > 0 ? (
-              <View style={{ backgroundColor: colors.chilli, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: space(1) }}>
-                <T size={13} weight="800" color="#fff">{t('pw.offer.save', { pct })}</T>
-              </View>
-            ) : null}
-            <Row style={{ marginTop: space(3) }}>
-              <T size={20} color={colors.muted} style={{ textDecorationLine: 'line-through' }}>{plans.yearly.priceString}</T>
-              <T size={34} weight="800" testID="offer-price">{plans.offer.priceString}</T>
+        <View style={{ alignItems: 'center', paddingTop: space(16) }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="sparkle" size={26} color={colors.accent} />
+          </View>
+          <T size={38} display center style={{ marginTop: space(6) }}>{t('pw.offer.title')}</T>
+          <T size={16} color={colors.inkSoft} center style={{ marginTop: space(3), maxWidth: 400 }}>{t('pw.offer.body')}</T>
+          <Card style={{ marginTop: space(10), alignSelf: 'stretch', alignItems: 'center', paddingVertical: space(8) }}>
+            {pct > 0 ? <Pill tone="accent"><T size={12} weight="600" color={colors.accent}>{t('pw.offer.save', { pct })}</T></Pill> : null}
+            <Row style={{ marginTop: space(4), alignItems: 'baseline' }}>
+              <T size={18} color={colors.muted} style={{ textDecorationLine: 'line-through' }}>{plans.yearly.priceString}</T>
+              <T size={52} display testID="offer-price">{plans.offer.priceString}</T>
             </Row>
             <T size={14} color={colors.inkSoft}>{t('pw.yearly')} · {t('pw.perMonth', { price: perMonth(plans.offer) })}</T>
           </Card>
@@ -119,7 +118,7 @@ export default function Paywall() {
             loading={busy}
             disabled={!chosen}
           />
-          <T size={12} color={colors.inkSoft} center style={{ marginTop: space(2) }}>{t('pw.cancelAnytime')}</T>
+          <T size={12} color={colors.muted} center style={{ marginTop: space(3) }}>{t('pw.cancelAnytime')}</T>
           <Row style={{ justifyContent: 'center', marginTop: space(2), flexWrap: 'wrap' }} gap={space(5)}>
             <Link label={t('pw.restore')} onPress={onRestore} testID="pw-restore" />
             <Link label={t('pw.terms')} onPress={() => Linking.openURL(TERMS_URL)} />
@@ -128,22 +127,23 @@ export default function Paywall() {
         </>
       }
     >
-      <Row style={{ justifyContent: 'flex-end', marginTop: space(2) }}>
-        <Pressable onPress={onClose} hitSlop={14} testID="pw-close" accessibilityRole="button" accessibilityLabel={t('common.close')}>
-          <T size={24} color={colors.muted}>✕</T>
-        </Pressable>
+      <Row style={{ justifyContent: 'flex-end', marginTop: space(3) }}>
+        <IconButton name="close" onPress={onClose} label={t('common.close')} testID="pw-close" size={18} />
       </Row>
-      <T size={30} weight="800" style={{ marginTop: space(2) }}>{t('pw.title')}</T>
-      <View style={{ marginTop: space(5), gap: space(3) }}>
+      <T size={13} weight="500" color={colors.accent} style={{ marginTop: space(4), textTransform: 'uppercase', letterSpacing: 1.2 }}>Katori Premium</T>
+      <T size={40} display style={{ marginTop: space(2) }}>{t('pw.title')}</T>
+      <View style={{ marginTop: space(7), gap: space(4) }}>
         {(['pw.b1', 'pw.b2', 'pw.b3', 'pw.b4'] as const).map((k) => (
           <Row key={k} style={{ alignItems: 'flex-start' }}>
-            <T size={18} color={colors.leaf}>✓</T>
-            <T size={16} style={{ flex: 1 }}>{t(k)}</T>
+            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.leafSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+              <Icon name="check" size={13} color={colors.leaf} strokeWidth={2.4} />
+            </View>
+            <T size={15} style={{ flex: 1 }}>{t(k)}</T>
           </Row>
         ))}
       </View>
 
-      <View style={{ marginTop: space(7), gap: space(3) }}>
+      <View style={{ marginTop: space(9), gap: space(3) }}>
         {plans?.yearly ? (
           <PlanCard
             testID="plan-yearly"
@@ -181,23 +181,24 @@ function PlanCard({ selected, onPress, title, price, sub, badge, testID }: { sel
       accessibilityState={{ selected }}
       style={{
         borderRadius: radius.md,
-        borderWidth: 2,
-        borderColor: selected ? colors.ink : colors.line,
+        borderWidth: 1.5,
+        borderColor: selected ? colors.ink : colors.card,
         backgroundColor: colors.card,
-        padding: space(4),
+        paddingVertical: space(4),
+        paddingHorizontal: space(5),
       }}
     >
       {badge ? (
-        <View style={{ position: 'absolute', top: -12, right: space(4), backgroundColor: colors.turmeric, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: 2 }}>
-          <T size={12} weight="800" color={colors.ink}>{badge}</T>
+        <View style={{ position: 'absolute', top: -11, right: space(5), backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: 2 }}>
+          <T size={11} weight="600" color="#fff">{badge}</T>
         </View>
       ) : null}
       <Row style={{ justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
-          <T size={17} weight="700">{title}</T>
+          <T size={16} weight="600">{title}</T>
           <T size={13} color={colors.inkSoft}>{sub}</T>
         </View>
-        <T size={20} weight="800">{price}</T>
+        <T size={26} display>{price}</T>
       </Row>
     </Pressable>
   );
@@ -206,7 +207,7 @@ function PlanCard({ selected, onPress, title, price, sub, badge, testID }: { sel
 function Link({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   return (
     <Pressable onPress={onPress} hitSlop={8} testID={testID} accessibilityRole="link">
-      <T size={13} color={colors.inkSoft} style={{ textDecorationLine: 'underline' }}>{label}</T>
+      <T size={12} color={colors.muted} style={{ textDecorationLine: 'underline' }}>{label}</T>
     </Pressable>
   );
 }

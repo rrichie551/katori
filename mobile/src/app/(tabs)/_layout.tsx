@@ -1,15 +1,16 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useStore } from '../../lib/store';
-import { colors } from '../../lib/theme';
-
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon, IconName } from '../../components/icons';
+import { useStore } from '../../lib/store';
+import { colors, fonts } from '../../lib/theme';
+
 const label = ({ color, children }: { color: ColorValue; children: string }) => (
-  <Text numberOfLines={1} style={{ fontSize: 12, lineHeight: 16, fontWeight: '600', color, marginTop: 2 }}>{children}</Text>
+  <Text numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 16, fontFamily: fonts.medium, color, marginTop: 2 }}>{children}</Text>
 );
-const icon = (glyph: string) => ({ color }: { color: ColorValue }) => <Text style={{ fontSize: 17, lineHeight: 20, height: 20, color }}>{glyph}</Text>;
+const icon = (name: IconName) => ({ color }: { color: ColorValue }) => <Icon name={name} size={22} color={String(color)} />;
 
 export default function TabsLayout() {
   const { t } = useStore();
@@ -20,13 +21,13 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line, height: 68 + insets.bottom, paddingTop: 4, paddingBottom: 4 + insets.bottom },
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line, borderTopWidth: 0.5, height: 68 + insets.bottom, paddingTop: 4, paddingBottom: 4 + insets.bottom, elevation: 0 },
         tabBarLabel: label,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tab.today'), tabBarIcon: icon('◉'), tabBarButtonTestID: 'tab-today' }} />
-      <Tabs.Screen name="progress" options={{ title: t('tab.progress'), tabBarIcon: icon('▤'), tabBarButtonTestID: 'tab-progress' }} />
-      <Tabs.Screen name="settings" options={{ title: t('tab.settings'), tabBarIcon: icon('⚙'), tabBarButtonTestID: 'tab-settings' }} />
+      <Tabs.Screen name="index" options={{ title: t('tab.today'), tabBarIcon: icon('today'), tabBarButtonTestID: 'tab-today' }} />
+      <Tabs.Screen name="progress" options={{ title: t('tab.progress'), tabBarIcon: icon('chart'), tabBarButtonTestID: 'tab-progress' }} />
+      <Tabs.Screen name="settings" options={{ title: t('tab.settings'), tabBarIcon: icon('settings'), tabBarButtonTestID: 'tab-settings' }} />
     </Tabs>
   );
 }

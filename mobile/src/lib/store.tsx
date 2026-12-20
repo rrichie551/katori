@@ -35,6 +35,8 @@ export interface Attribution {
 export interface State {
   hydrated: boolean;
   attribution: Attribution | null;
+  /** Last count reported by the server; null until the first scan. */
+  freeScansLeft: number | null;
   lang: Lang;
   onboarded: boolean;
   profile: Profile | null;
@@ -47,6 +49,7 @@ export interface State {
 export const initialState: State = {
   hydrated: false,
   attribution: null,
+  freeScansLeft: null,
   lang: 'en',
   onboarded: false,
   profile: null,
@@ -65,6 +68,7 @@ export type Action =
   | { type: 'removeLog'; id: string }
   | { type: 'logWeight'; entry: WeightEntry }
   | { type: 'markOfferShown' }
+  | { type: 'setFreeScans'; n: number | null }
   | { type: 'reset' };
 
 export function reducer(state: State, action: Action): State {
@@ -94,6 +98,8 @@ export function reducer(state: State, action: Action): State {
     }
     case 'markOfferShown':
       return { ...state, offerShown: true };
+    case 'setFreeScans':
+      return { ...state, freeScansLeft: action.n };
     case 'reset':
       return { ...initialState, hydrated: true, lang: state.lang };
   }
@@ -135,6 +141,7 @@ export function deserialize(raw: string | null): Partial<State> {
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
       weights: Array.isArray(parsed.weights) ? parsed.weights : [],
       offerShown: !!parsed.offerShown,
+      freeScansLeft: typeof parsed.freeScansLeft === 'number' ? parsed.freeScansLeft : null,
       attribution: parsed.attribution && typeof parsed.attribution === 'object' ? parsed.attribution : null,
     };
   } catch {

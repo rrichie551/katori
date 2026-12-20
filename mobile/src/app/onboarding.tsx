@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, TextInput, View } from 'react-native';
+import { Icon } from '../components/icons';
 import { Button, Card, Option, Row, Screen, Stepper, T } from '../components/ui';
 import { Lang } from '../lib/i18n';
 import { normalizeCreatorCode, setAttribution } from '../lib/purchases';
 import { Activity, bmi, clampProfile, dailyTargets, Diet, Goal, Profile, Sex, weeksToGoal } from '../lib/nutrition';
 import { useStore } from '../lib/store';
-import { colors, radius, space } from '../lib/theme';
+import { colors, fonts, radius, space } from '../lib/theme';
 
 const STEPS = ['welcome', 'goal', 'sex', 'body', 'activity', 'diet', 'source', 'plan'] as const;
 const SOURCES = ['instagram', 'youtube', 'shortvideo', 'friend', 'store', 'other'] as const;
@@ -57,10 +58,9 @@ export default function Onboarding() {
     <Screen footer={footer} testID={`onb-${step}`}>
       {step !== 'welcome' ? (
         <Row style={{ marginTop: space(2), marginBottom: space(4), justifyContent: 'space-between' }}>
-          <Pressable onPress={back} hitSlop={12} accessibilityRole="button" testID="onb-back">
-            <T size={16} weight="600" color={colors.inkSoft}>
-              ← {t('common.back')}
-            </T>
+          <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.back')} testID="onb-back" style={{ flexDirection: 'row', alignItems: 'center', gap: space(1) }}>
+            <Icon name="back" size={20} color={colors.inkSoft} />
+            <T size={15} weight="500" color={colors.inkSoft}>{t('common.back')}</T>
           </Pressable>
           <T size={13} color={colors.muted}>
             {t('onb.step', { n: i, total: STEPS.length - 1 })}
@@ -68,8 +68,8 @@ export default function Onboarding() {
         </Row>
       ) : null}
       {step !== 'welcome' ? (
-        <View style={{ height: 6, backgroundColor: colors.line, borderRadius: radius.pill, marginBottom: space(6) }}>
-          <View style={{ width: `${(i / (STEPS.length - 1)) * 100}%`, height: '100%', backgroundColor: colors.turmeric, borderRadius: radius.pill }} />
+        <View style={{ height: 3, backgroundColor: colors.line, borderRadius: radius.pill, marginBottom: space(6) }}>
+          <View style={{ width: `${(i / (STEPS.length - 1)) * 100}%`, height: '100%', backgroundColor: colors.ink, borderRadius: radius.pill }} />
         </View>
       ) : null}
 
@@ -77,17 +77,17 @@ export default function Onboarding() {
 
       {step === 'goal' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(5) }}>{t('onb.goal.title')}</T>
-          {(['lose', 'maintain', 'gain'] as Goal[]).map((g, idx) => (
-            <Option key={g} testID={`goal-${g}`} emoji={['🔥', '🧘', '💪'][idx]} label={t(`onb.goal.${g}`)} selected={p.goal === g} onPress={() => set({ goal: g, targetWeightKg: g === 'lose' ? p.weightKg - 6 : g === 'gain' ? p.weightKg + 4 : p.weightKg })} />
+          <T size={36} display style={{ marginBottom: space(5) }}>{t('onb.goal.title')}</T>
+          {(['lose', 'maintain', 'gain'] as Goal[]).map((g) => (
+            <Option key={g} testID={`goal-${g}`} label={t(`onb.goal.${g}`)} selected={p.goal === g} onPress={() => set({ goal: g, targetWeightKg: g === 'lose' ? p.weightKg - 6 : g === 'gain' ? p.weightKg + 4 : p.weightKg })} />
           ))}
         </>
       )}
 
       {step === 'sex' && (
         <>
-          <T size={28} weight="800">{t('onb.sex.title')}</T>
-          <T size={15} color={colors.inkSoft} style={{ marginBottom: space(5) }}>{t('onb.sex.sub')}</T>
+          <T size={36} display>{t('onb.sex.title')}</T>
+          <T size={15} color={colors.inkSoft} style={{ marginTop: space(2), marginBottom: space(6) }}>{t('onb.sex.sub')}</T>
           {(['female', 'male'] as Sex[]).map((s) => (
             <Option key={s} testID={`sex-${s}`} label={t(`onb.sex.${s}`)} selected={p.sex === s} onPress={() => set({ sex: s })} />
           ))}
@@ -96,7 +96,7 @@ export default function Onboarding() {
 
       {step === 'body' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(5) }}>{t('onb.body.title')}</T>
+          <T size={36} display style={{ marginBottom: space(5) }}>{t('onb.body.title')}</T>
           <Field label={t('onb.body.age')}>
             <Stepper testID="age" value={p.age} min={13} max={100} onChange={(v) => set({ age: v })} format={(v) => `${v} ${t('common.years')}`} />
           </Field>
@@ -116,7 +116,7 @@ export default function Onboarding() {
 
       {step === 'activity' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(5) }}>{t('onb.activity.title')}</T>
+          <T size={36} display style={{ marginBottom: space(5) }}>{t('onb.activity.title')}</T>
           {(['sedentary', 'light', 'moderate', 'active', 'very_active'] as Activity[]).map((a) => (
             <Option key={a} testID={`act-${a}`} label={t(`onb.activity.${a}`)} selected={p.activity === a} onPress={() => set({ activity: a })} />
           ))}
@@ -125,20 +125,20 @@ export default function Onboarding() {
 
       {step === 'diet' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(5) }}>{t('onb.diet.title')}</T>
-          {(['veg', 'eggetarian', 'nonveg', 'jain', 'vegan'] as Diet[]).map((d, idx) => (
-            <Option key={d} testID={`diet-${d}`} emoji={['🥗', '🥚', '🍗', '🙏', '🌱'][idx]} label={t(`onb.diet.${d}`)} selected={p.diet === d} onPress={() => set({ diet: d })} />
+          <T size={36} display style={{ marginBottom: space(5) }}>{t('onb.diet.title')}</T>
+          {(['veg', 'eggetarian', 'nonveg', 'jain', 'vegan'] as Diet[]).map((d) => (
+            <Option key={d} testID={`diet-${d}`} label={t(`onb.diet.${d}`)} selected={p.diet === d} onPress={() => set({ diet: d })} />
           ))}
         </>
       )}
 
       {step === 'source' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(5) }}>{t('onb.source.title')}</T>
+          <T size={36} display style={{ marginBottom: space(5) }}>{t('onb.source.title')}</T>
           {SOURCES.map((src) => (
             <Option key={src} testID={`src-${src}`} label={t(`onb.source.${src}`)} selected={source === src} onPress={() => setSource(src)} />
           ))}
-          <T size={14} weight="700" color={colors.inkSoft} style={{ marginTop: space(2), marginBottom: space(2) }}>{t('onb.source.code')}</T>
+          <T size={13} weight="500" color={colors.inkSoft} style={{ marginTop: space(3), marginBottom: space(2) }}>{t('onb.source.code')}</T>
           <TextInput
             testID="creator-code"
             value={code}
@@ -148,17 +148,17 @@ export default function Onboarding() {
             maxLength={24}
             placeholder="PRIYA10"
             placeholderTextColor={colors.muted}
-            style={{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, padding: space(4), fontSize: 16, color: colors.ink }}
+            style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: space(4), fontSize: 16, color: colors.ink, fontFamily: fonts.regular }}
           />
         </>
       )}
 
       {step === 'plan' && (
         <>
-          <T size={28} weight="800" style={{ marginBottom: space(4) }}>{t('onb.plan.title')} 🎉</T>
+          <T size={36} display style={{ marginBottom: space(4) }}>{t('onb.plan.title')}</T>
           <Card style={{ alignItems: 'center', paddingVertical: space(6) }}>
-            <T size={14} color={colors.inkSoft}>{t('onb.plan.daily')}</T>
-            <T size={48} weight="800" testID="plan-calories">{targets.calories.toLocaleString('en-IN')}</T>
+            <T size={13} weight="500" color={colors.inkSoft} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{t('onb.plan.daily')}</T>
+            <T size={72} display testID="plan-calories" style={{ marginTop: space(2) }}>{targets.calories.toLocaleString('en-IN')}</T>
             <T size={14} color={colors.inkSoft}>{t('common.kcal')}</T>
             <Row style={{ marginTop: space(5), justifyContent: 'space-around', alignSelf: 'stretch' }}>
               <Macro label={t('common.protein')} value={targets.protein} color={colors.protein} />
@@ -183,14 +183,14 @@ export default function Onboarding() {
   function Welcome() {
     return (
       <View style={{ alignItems: 'center', paddingTop: space(10) }}>
-        <Image source={require('../../assets/icon.png')} style={{ width: 120, height: 120, borderRadius: 28 }} accessibilityIgnoresInvertColors />
-        <T size={30} weight="800" center style={{ marginTop: space(6) }}>
+        <Image source={require('../../assets/icon.png')} style={{ width: 72, height: 72, borderRadius: 18 }} accessibilityIgnoresInvertColors />
+        <T size={44} display center style={{ marginTop: space(8) }}>
           {t('onb.welcome.title')}
         </T>
-        <T size={16} color={colors.inkSoft} center style={{ marginTop: space(3) }}>
+        <T size={16} color={colors.inkSoft} center style={{ marginTop: space(4), maxWidth: 380 }}>
           {t('onb.welcome.body')}
         </T>
-        <T size={14} weight="700" color={colors.inkSoft} style={{ marginTop: space(8), marginBottom: space(3) }}>
+        <T size={13} weight="500" color={colors.muted} style={{ marginTop: space(10), marginBottom: space(3) }}>
           {t('onb.lang.title')}
         </T>
         <Row>
@@ -202,15 +202,15 @@ export default function Onboarding() {
               accessibilityState={{ selected: state.lang === l }}
               onPress={() => dispatch({ type: 'setLang', lang: l })}
               style={{
-                paddingVertical: space(3),
-                paddingHorizontal: space(6),
+                paddingVertical: space(2.5),
+                paddingHorizontal: space(5),
                 borderRadius: radius.pill,
-                backgroundColor: state.lang === l ? colors.ink : colors.card,
-                borderWidth: 1.5,
+                backgroundColor: state.lang === l ? colors.ink : 'transparent',
+                borderWidth: 1,
                 borderColor: state.lang === l ? colors.ink : colors.line,
               }}
             >
-              <T size={16} weight="700" color={state.lang === l ? '#fff' : colors.ink}>
+              <T size={15} weight="500" color={state.lang === l ? '#fff' : colors.ink}>
                 {l === 'en' ? 'English' : 'हिन्दी'}
               </T>
             </Pressable>
@@ -224,7 +224,7 @@ export default function Onboarding() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Card style={{ marginBottom: space(3), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space(2) }}>
-      <T size={16} weight="600">{label}</T>
+      <T size={15} weight="500">{label}</T>
       {children}
     </Card>
   );
@@ -233,8 +233,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Macro({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <View style={{ alignItems: 'center' }}>
-      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginBottom: space(1) }} />
-      <T size={20} weight="800">{value}g</T>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: color, marginBottom: space(1.5) }} />
+      <T size={22} display>{value}g</T>
       <T size={13} color={colors.inkSoft}>{label}</T>
     </View>
   );

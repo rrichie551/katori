@@ -9,7 +9,7 @@ export default function Index() {
   if (!state.hydrated) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-        <ActivityIndicator color={colors.turmeric} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }

@@ -136,7 +136,7 @@ test('search finds veg foods and adds them to the log', async () => {
   await fireEvent.press(screen.getByTestId('add-idli'));
   await fireEvent.press(screen.getByTestId('add-idli'));
   expect(spy.state!.logs.filter((l) => l.name === 'Idli')).toHaveLength(2);
-  expect(screen.getByText('✓ 2')).toBeTruthy();
+  expect(screen.getByText('2')).toBeTruthy();
 });
 
 describe('scan by text', () => {
@@ -169,13 +169,25 @@ describe('scan by text', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
-  test('402 sends the user to the paywall', async () => {
+  test('402 shows a calm limit note instead of forcing the paywall', async () => {
     global.fetch = reply(402, { error: 'paywall' });
     await wrap(<Scan />);
     await fireEvent.changeText(screen.getByTestId('scan-text'), 'poha');
     await fireEvent.press(screen.getByTestId('scan-analyze'));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/paywall'));
-    expect(screen.getByTestId('scan-error')).toBeTruthy();
+    await screen.findByTestId('scan-limit');
+    expect(router.push).not.toHaveBeenCalled();
+    expect(spy.state!.freeScansLeft).toBe(0);
+    await fireEvent.press(screen.getByTestId('limit-premium'));
+    expect(router.push).toHaveBeenCalledWith('/paywall');
+  });
+
+  test('shows free scans left after a scan', async () => {
+    global.fetch = reply(200, { isFood: true, confidence: 'high', notes: '', items: [{ name: 'Poha', nameHi: 'पोहा', portion: '1 plate', quantity: 1, grams: 150, calories: 250, protein: 5, carbs: 42, fat: 7 }], freeScansLeft: 2 });
+    await wrap(<Scan />);
+    await fireEvent.changeText(screen.getByTestId('scan-text'), 'poha');
+    await fireEvent.press(screen.getByTestId('scan-analyze'));
+    await screen.findByTestId('scan-result');
+    expect(spy.state!.freeScansLeft).toBe(2);
   });
 
   test('not food shows a friendly error', async () => {
