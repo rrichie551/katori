@@ -45,12 +45,13 @@ const MEAL_HI = { ...MEAL, items: MEAL.items.map((it, i) => ({ ...it, portion: [
 
 const browser = chromium ? await pw.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true }) : await pw.launch({ headless: true });
 
-async function capture(lang) {
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+async function capture(lang, tablet = false) {
+  const ctx = await browser.newContext(tablet ? { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2, hasTouch: true } : { viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const tag = tablet ? 'tab-' : '';
   const page = await ctx.newPage();
   await page.route('**/v1/analyze', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(lang === 'hi' ? MEAL_HI : MEAL) }));
   // a real thali photo isn't available here, so the result screen is shown for a typed meal
-  const shot = async (name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${RAW}/${lang}-${name}.png` }); };
+  const shot = async (name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${RAW}/${tag}${lang}-${name}.png` }); };
   // plan screen: fresh onboarding
   await page.goto(BASE + '/');
   await page.evaluate(() => localStorage.clear());
@@ -95,6 +96,8 @@ async function capture(lang) {
 
 await capture('en');
 await capture('hi');
+await capture('en', true);
+await capture('hi', true);
 
 const SETS = {
   en: [
@@ -118,17 +121,17 @@ const SETS = {
 const FORMATS = [
   { name: 'appstore-iphone-6.9', w: 430, h: 932, dpr: 3 }, // 1290 x 2796
   { name: 'play-phone', w: 414, h: 736, dpr: 3 }, // 1242 x 2208
-  { name: 'appstore-ipad-13', w: 1032, h: 1376, dpr: 2 }, // 2064 x 2752
+  { name: 'appstore-ipad-13', w: 1032, h: 1376, dpr: 2, tablet: true }, // 2064 x 2752, real tablet layout
 ];
 
 const frame = (img, title, sub, f) => {
-  const phoneH = f.h * (f.w > 700 ? 0.7 : 0.68);
-  const phoneW = phoneH * (393 / 852);
+  const phoneH = f.h * (f.tablet ? 0.74 : 0.68);
+  const phoneW = phoneH * (f.tablet ? 1032 / 1376 : 393 / 852);
   return `<html><head><meta charset="utf-8"><style>
   body{margin:0;width:${f.w}px;height:${f.h}px;background:linear-gradient(180deg,#FFF8EE 0%,#FBE7C6 100%);font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#2B1D14;display:flex;flex-direction:column;align-items:center;overflow:hidden}
   h1{font-size:${f.w > 700 ? 64 : 34}px;line-height:1.1;margin:${f.h * 0.06}px 24px 10px;text-align:center;font-weight:800;letter-spacing:-.01em}
   p{font-size:${f.w > 700 ? 30 : 18}px;margin:0 24px;color:#6E5A4B;text-align:center}
-  .ph{margin-top:${f.h * 0.04}px;width:${phoneW}px;height:${phoneH}px;border-radius:${phoneW * 0.12}px;border:${Math.round(phoneW * 0.03)}px solid #2B1D14;overflow:hidden;box-shadow:0 20px 50px rgba(43,29,20,.25);background:#FFF8EE}
+  .ph{margin-top:${f.h * 0.04}px;width:${phoneW}px;height:${phoneH}px;border-radius:${phoneW * (f.tablet ? 0.05 : 0.12)}px;border:${Math.round(phoneW * (f.tablet ? 0.015 : 0.03))}px solid #2B1D14;overflow:hidden;box-shadow:0 20px 50px rgba(43,29,20,.25);background:#FFF8EE}
   .ph img{width:100%;display:block}
   </style></head><body><h1>${title}</h1><p>${sub}</p><div class="ph"><img src="data:image/png;base64,${img}"></div></body></html>`;
 };
@@ -139,7 +142,7 @@ for (const f of FORMATS) {
   for (const lang of ['en', 'hi']) {
     fs.mkdirSync(`${OUT}/${f.name}/${lang}`, { recursive: true });
     for (const [i, [shot, title, sub]] of SETS[lang].entries()) {
-      const img = fs.readFileSync(`${RAW}/${lang}-${shot}.png`).toString('base64');
+      const img = fs.readFileSync(`${RAW}/${f.tablet ? 'tab-' : ''}${lang}-${shot}.png`).toString('base64');
       await page.setContent(frame(img, title, sub, f));
       await page.waitForTimeout(100);
       await page.screenshot({ path: `${OUT}/${f.name}/${lang}/${i + 1}-${shot}.png` });
