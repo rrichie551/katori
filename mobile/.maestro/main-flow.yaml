@@ -13,6 +13,20 @@ appId: com.katoriapp.calories
 - takeScreenshot: 01-welcome
 - tapOn:
     id: "onb-start"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Slow emulators can drop the first tap while the app is still warming up.
+- runFlow:
+    when:
+      visible:
+        id: "onb-start"
+    commands:
+      - tapOn:
+          id: "onb-start"
+- extendedWaitUntil:
+    visible:
+      id: "goal-lose"
+    timeout: 20000
 - tapOn:
     id: "goal-lose"
 - tapOn:
@@ -72,11 +86,15 @@ appId: com.katoriapp.calories
 - takeScreenshot: 07-search
 - tapOn:
     id: "close"
+# On short phones the meal list sits below the log buttons.
+- scrollUntilVisible:
+    element: "Idli"
+    direction: DOWN
 - assertVisible: "Idli"
 - scrollUntilVisible:
     element:
       id: "btn-type"
-    direction: DOWN
+    direction: UP
 - tapOn:
     id: "btn-type"
 - assertVisible:
@@ -86,11 +104,19 @@ appId: com.katoriapp.calories
     id: "close"
 - tapOn:
     id: "tab-progress"
+- scrollUntilVisible:
+    element:
+      id: "log-weight"
+    direction: DOWN
 - tapOn:
     id: "log-weight"
 - takeScreenshot: 09-progress
 - tapOn:
     id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "set-lang-hi"
+    direction: DOWN
 - tapOn:
     id: "set-lang-hi"
 - assertVisible: "सेटिंग"
