@@ -12,7 +12,9 @@ const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 
 export default function Today() {
   const { state, dispatch, t } = useStore();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // Short phones (e.g. 640 dp tall): tighten the top so the three log actions stay above the fold.
+  const compact = height < 720;
   const today = dayKey();
   const totals = useMemo(() => totalsForDay(state.logs, today), [state.logs, today]);
   const targets = state.targets ?? { calories: 2000, protein: 60, carbs: 250, fat: 60 };
@@ -20,17 +22,17 @@ export default function Today() {
   const days = useMemo(() => new Set(state.logs.map((l) => l.day)), [state.logs]);
   const s = streak(days, today);
   const todays = state.logs.filter((l) => l.day === today);
-  const ringSize = Math.min(Math.min(width, MAX_CONTENT_WIDTH) - 110, 210);
+  const ringSize = Math.min(Math.min(width, MAX_CONTENT_WIDTH) - 110, compact ? 150 : 210);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('today.greeting.morning') : hour < 17 ? t('today.greeting.afternoon') : t('today.greeting.evening');
   const dateLabel = new Date().toLocaleDateString(state.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <Screen testID="today" edges={['top', 'left', 'right']}>
-      <Row style={{ justifyContent: 'space-between', marginTop: space(4), alignItems: 'flex-start' }}>
+      <Row style={{ justifyContent: 'space-between', marginTop: space(compact ? 2 : 4), alignItems: 'flex-start' }}>
         <View style={{ flexShrink: 1 }}>
           <T size={13} weight="500" color={colors.muted}>{dateLabel}</T>
-          <T size={34} display>{greeting}</T>
+          <T size={compact ? 28 : 34} display>{greeting}</T>
         </View>
         {s > 0 ? (
           <Pill tone="accent" testID="streak">
@@ -40,25 +42,25 @@ export default function Today() {
         ) : null}
       </Row>
 
-      <Card style={{ marginTop: space(6), alignItems: 'center', paddingVertical: space(7) }}>
+      <Card style={{ marginTop: space(compact ? 4 : 6), alignItems: 'center', paddingVertical: space(compact ? 4 : 7) }}>
         <Ring size={ringSize} progress={totals.calories / targets.calories}>
-          <T size={52} display testID="cal-left">{Math.abs(Math.round(left)).toLocaleString('en-IN')}</T>
+          <T size={compact ? 42 : 52} display testID="cal-left">{Math.abs(Math.round(left)).toLocaleString('en-IN')}</T>
           <T size={13} color={colors.inkSoft}>{t('common.kcal')} {left >= 0 ? t('today.left') : t('today.over')}</T>
         </Ring>
-        <Row style={{ marginTop: space(5), justifyContent: 'center', alignSelf: 'stretch' }} gap={space(8)}>
+        <Row style={{ marginTop: space(compact ? 3 : 5), justifyContent: 'center', alignSelf: 'stretch' }} gap={space(8)}>
           <Stat label={t('today.eaten')} value={Math.round(totals.calories)} />
           <View style={{ width: 1, height: 28, backgroundColor: colors.line }} />
           <Stat label={t('today.goal')} value={targets.calories} />
         </Row>
-        <Row style={{ marginTop: space(6), alignSelf: 'stretch', alignItems: 'flex-start' }} gap={space(4)}>
+        <Row style={{ marginTop: space(compact ? 4 : 6), alignSelf: 'stretch', alignItems: 'flex-start' }} gap={space(4)}>
           <MacroBar label={t('common.protein')} value={totals.protein} target={targets.protein} color={colors.protein} testID="bar-protein" />
           <MacroBar label={t('common.carbs')} value={totals.carbs} target={targets.carbs} color={colors.carbs} />
           <MacroBar label={t('common.fat')} value={totals.fat} target={targets.fat} color={colors.fat} />
         </Row>
       </Card>
 
-      <Button testID="btn-scan" style={{ marginTop: space(5) }} icon="camera" title={t('today.scan')} onPress={() => router.push('/scan?mode=camera')} />
-      <Row style={{ marginTop: space(3), justifyContent: 'center' }} gap={space(2)}>
+      <Button testID="btn-scan" style={{ marginTop: space(compact ? 4 : 5) }} icon="camera" title={t('today.scan')} onPress={() => router.push('/scan?mode=camera')} />
+      <Row style={{ marginTop: space(compact ? 1 : 3), justifyContent: 'center' }} gap={space(2)}>
         <Quiet testID="btn-type" icon="pencil" label={t('today.type')} onPress={() => router.push('/scan?mode=text')} />
         <Quiet testID="btn-search" icon="search" label={t('today.search')} onPress={() => router.push('/search')} />
       </Row>

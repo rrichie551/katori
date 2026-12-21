@@ -70,7 +70,7 @@ jobs:
         run: |
           npm ci
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cd android && { ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 || { echo "retrying once (plugin download can flake)"; sleep 20; ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64; }; }
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/katori.apk"
           # build files are no longer needed; the emulator image needs the space
           cd .. && rm -rf android/app/build android/.gradle android/app/.cxx ~/.gradle/caches node_modules

@@ -124,14 +124,17 @@ const FORMATS = [
   { name: 'appstore-ipad-13', w: 1032, h: 1376, dpr: 2, tablet: true }, // 2064 x 2752, real tablet layout
 ];
 
+const SERIF = fs.readFileSync(new URL('../landing/fonts/InstrumentSerif_400Regular.ttf', import.meta.url)).toString('base64');
+const INTER = fs.readFileSync(new URL('../landing/fonts/Inter_400Regular.ttf', import.meta.url)).toString('base64');
+const FONTS = `@font-face{font-family:KSerif;src:url(data:font/ttf;base64,${SERIF})}@font-face{font-family:KInter;src:url(data:font/ttf;base64,${INTER})}`;
 const frame = (img, title, sub, f) => {
   const phoneH = f.h * (f.tablet ? 0.74 : 0.68);
   const phoneW = phoneH * (f.tablet ? 1032 / 1376 : 393 / 852);
-  return `<html><head><meta charset="utf-8"><style>
-  body{margin:0;width:${f.w}px;height:${f.h}px;background:linear-gradient(180deg,#FFF8EE 0%,#FBE7C6 100%);font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#2B1D14;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-  h1{font-size:${f.w > 700 ? 64 : 34}px;line-height:1.1;margin:${f.h * 0.06}px 24px 10px;text-align:center;font-weight:800;letter-spacing:-.01em}
-  p{font-size:${f.w > 700 ? 30 : 18}px;margin:0 24px;color:#6E5A4B;text-align:center}
-  .ph{margin-top:${f.h * 0.04}px;width:${phoneW}px;height:${phoneH}px;border-radius:${phoneW * (f.tablet ? 0.05 : 0.12)}px;border:${Math.round(phoneW * (f.tablet ? 0.015 : 0.03))}px solid #2B1D14;overflow:hidden;box-shadow:0 20px 50px rgba(43,29,20,.25);background:#FFF8EE}
+  return `<html><head><meta charset="utf-8"><style>${FONTS}
+  body{margin:0;width:${f.w}px;height:${f.h}px;background:linear-gradient(180deg,#F7F4EE 0%,#EFE6D8 100%);font-family:KInter,system-ui,"Noto Sans Devanagari",sans-serif;color:#1A1714;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+  h1{font-family:KSerif,Georgia,'Noto Serif Devanagari',serif;font-size:${f.w > 700 ? 76 : 42}px;line-height:1.05;margin:${f.h * 0.06}px 24px 12px;text-align:center;font-weight:400;letter-spacing:-.01em}
+  p{font-size:${f.w > 700 ? 28 : 16}px;margin:0 24px;color:#6B625A;text-align:center}
+  .ph{margin-top:${f.h * 0.04}px;width:${phoneW}px;height:${phoneH}px;border-radius:${phoneW * (f.tablet ? 0.05 : 0.12)}px;border:${Math.round(phoneW * (f.tablet ? 0.015 : 0.03))}px solid #1A1714;overflow:hidden;box-shadow:0 24px 60px rgba(26,23,20,.18);background:#F7F4EE}
   .ph img{width:100%;display:block}
   </style></head><body><h1>${title}</h1><p>${sub}</p><div class="ph"><img src="data:image/png;base64,${img}"></div></body></html>`;
 };
@@ -158,10 +161,10 @@ for (const [name, w, h, lang] of [['play-feature-graphic', 1024, 500, 'en'], ['o
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const t = lang === 'hi' ? ['थाली की फ़ोटो लो।<br>कैलोरी जानो।', 'भारतीय खाने के लिए बना AI कैलोरी काउंटर'] : ['Snap your thali.<br>Know your calories.', 'The AI calorie counter made for Indian food'];
-  await page.setContent(`<html><head><meta charset="utf-8"></head><body style="margin:0;width:${w}px;height:${h}px;background:linear-gradient(120deg,#FFF8EE,#FBE7C6);font-family:system-ui,'Noto Sans Devanagari',sans-serif;color:#2B1D14;display:flex;align-items:center;overflow:hidden">
-    <div style="flex:1;padding-left:${w * 0.07}px"><div style="display:flex;align-items:center;gap:14px;font-weight:800;font-size:${h * 0.07}px"><img src="data:image/png;base64,${icon}" style="width:${h * 0.13}px;border-radius:16px">${lang === 'hi' ? 'कटोरी' : 'Katori'}</div>
-    <div style="font-size:${h * 0.11}px;font-weight:800;line-height:1.08;margin-top:${h * 0.05}px">${t[0]}</div><div style="font-size:${h * 0.05}px;color:#6E5A4B;margin-top:${h * 0.03}px">${t[1]}</div></div>
-    <div style="width:${h * 0.42}px;height:${h * 0.9}px;margin:0 ${w * 0.06}px 0 0;align-self:flex-end;border-radius:28px 28px 0 0;border:8px solid #2B1D14;border-bottom:0;overflow:hidden"><img src="data:image/png;base64,${res}" style="width:100%"></div></body></html>`);
+  await page.setContent(`<html><head><meta charset="utf-8"><style>${FONTS}</style></head><body style="margin:0;width:${w}px;height:${h}px;background:linear-gradient(120deg,#F7F4EE,#EFE6D8);font-family:KInter,system-ui,'Noto Sans Devanagari',sans-serif;color:#1A1714;display:flex;align-items:center;overflow:hidden">
+    <div style="flex:1;padding-left:${w * 0.07}px"><div style="display:flex;align-items:center;gap:14px;font-family:KSerif,serif;font-size:${h * 0.08}px"><img src="data:image/png;base64,${icon}" style="width:${h * 0.13}px;border-radius:16px">${lang === 'hi' ? 'कटोरी' : 'Katori'}</div>
+    <div style="font-family:KSerif,serif;font-size:${h * 0.13}px;line-height:1.02;margin-top:${h * 0.05}px">${t[0]}</div><div style="font-size:${h * 0.05}px;color:#6B625A;margin-top:${h * 0.03}px">${t[1]}</div></div>
+    <div style="width:${h * 0.42}px;height:${h * 0.9}px;margin:0 ${w * 0.06}px 0 0;align-self:flex-end;border-radius:28px 28px 0 0;border:8px solid #1A1714;border-bottom:0;overflow:hidden"><img src="data:image/png;base64,${res}" style="width:100%"></div></body></html>`);
   await page.waitForTimeout(100);
   await page.screenshot({ path: `${OUT}/${name}.png` });
   await ctx.close();

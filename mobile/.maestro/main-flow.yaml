@@ -58,6 +58,10 @@ appId: com.katoriapp.calories
 - assertVisible:
     id: "btn-scan"
 - takeScreenshot: 06-today
+- scrollUntilVisible:
+    element:
+      id: "btn-search"
+    direction: DOWN
 - tapOn:
     id: "btn-search"
 - tapOn:
@@ -69,6 +73,10 @@ appId: com.katoriapp.calories
 - tapOn:
     id: "close"
 - assertVisible: "Idli"
+- scrollUntilVisible:
+    element:
+      id: "btn-type"
+    direction: DOWN
 - tapOn:
     id: "btn-type"
 - assertVisible:
